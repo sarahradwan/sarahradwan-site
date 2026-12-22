@@ -58,6 +58,12 @@ from   = "/ai.html"
 to     = "/ai"
 status = 301
 
+# ── Retired project page ──
+[[redirects]]
+from   = "/project/social-dar"
+to     = "/portfolio"
+status = 301
+
 # ── SPA fallback ─────────────────────────────────────────────────────────────
 [[redirects]]
 from   = "/*"
