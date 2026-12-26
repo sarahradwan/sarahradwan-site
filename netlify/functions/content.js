@@ -186,6 +186,7 @@ const DELIVERY = "f_auto,q_auto,w_1600";
 const RENAMED_ASSETS = {
   "/media/emerald.png": "/media/emerald-website.png",
   "/media/dais.jpg": "/media/dais-cover.jpg",
+  "/media/Sara-Radwan-Brand-Strategist.pdf": "/media/sara-radwan-cv.pdf",
 };
 
 function normaliseAsset(value) {
@@ -269,6 +270,25 @@ function fillScad(data) {
   };
 }
 
+// Mockup covers. Only a project's main image is swapped, so the flat artwork
+// stays available in galleries.
+const MOCKUP_COVERS = {
+  "/media/adfd.jpg": "/media/adfd-cover.jpg",
+  "/media/dm-programs.jpg": "/media/dmx-cover.jpg",
+  "/media/dm-impactmakers.jpg": "/media/impact-makers-cover.jpg",
+  "/media/uae-aid-sdgs.jpg": "/media/uae-aid-cover.jpg",
+};
+
+function useMockupCovers(data) {
+  if (!Array.isArray(data.projects)) return data;
+  return {
+    ...data,
+    projects: data.projects.map((p) =>
+      p && Object.hasOwn(MOCKUP_COVERS, p.image) ? { ...p, image: MOCKUP_COVERS[p.image] } : p
+    ),
+  };
+}
+
 exports.handler = async function (event) {
   // GET — load content (public).
   if (event.httpMethod === "GET") {
@@ -291,7 +311,7 @@ exports.handler = async function (event) {
             : "public, max-age=0, s-maxage=60",
           Vary: "Cookie",
         },
-        body: JSON.stringify(data ? normaliseAssets(fillScad(removeRetired(data))) : null),
+        body: JSON.stringify(data ? useMockupCovers(normaliseAssets(fillScad(removeRetired(data)))) : null),
       };
     } catch {
       // The site renders its built-in defaults when content is null, so a
