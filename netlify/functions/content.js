@@ -183,7 +183,10 @@ const DELIVERY = "f_auto,q_auto,w_1600";
 
 // Images replaced under a new filename, so browsers holding the old file for up
 // to 30 days fetch the new one straight away.
-const RENAMED_ASSETS = { "/media/emerald.png": "/media/emerald-website.png" };
+const RENAMED_ASSETS = {
+  "/media/emerald.png": "/media/emerald-website.png",
+  "/media/dais.jpg": "/media/dais-cover.jpg",
+};
 
 function normaliseAsset(value) {
   if (typeof value !== "string" || !value) return value;

@@ -64,12 +64,6 @@ from   = "/project/social-dar"
 to     = "/portfolio"
 status = 301
 
-# ── Renamed image ──
-[[redirects]]
-from   = "/media/emerald.png"
-to     = "/media/emerald-website.png"
-status = 301
-
 # ── SPA fallback ─────────────────────────────────────────────────────────────
 [[redirects]]
 from   = "/*"
