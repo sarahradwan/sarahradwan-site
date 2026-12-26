@@ -321,23 +321,24 @@ function fillUaeAid(data) {
   };
 }
 
-// The DMX material is Arabic only. Each wording changes only while the saved
+// The DMX and Erth Dubai material is Arabic only. Each wording changes only while the saved
 // text is still the original, so later edits made in the editor win.
-const DMX_WORDING = {
+const ARABIC_ONLY_WORDING = {
   "Arabic · English": "Arabic",
   "Campaign creative for Dubai Municipality's DMX initiative, bilingual posters and HTML emailers for internal and public-facing channels.":
     "Campaign creative for Dubai Municipality's DMX initiative, Arabic posters and HTML emailers for internal and public-facing channels.",
   "Campaign poster suite, Arabic & English": "Campaign poster suite, Arabic",
   "Bilingual copy integration": "Arabic copy integration",
+  "Bilingual presentation, Arabic & English": "Arabic presentation",
 };
 
-function correctDmx(data) {
+function correctArabicOnly(data) {
   if (!Array.isArray(data?.projects)) return data;
-  const fix = (t) => (Object.hasOwn(DMX_WORDING, t) ? DMX_WORDING[t] : t);
+  const fix = (t) => (Object.hasOwn(ARABIC_ONLY_WORDING, t) ? ARABIC_ONLY_WORDING[t] : t);
   return {
     ...data,
     projects: data.projects.map((p) =>
-      p?.id === "dm-dmx-campaign"
+      ["dm-dmx-campaign", "dm-erth-dubai"].includes(p?.id)
         ? { ...p, languages: fix(p.languages), summary: fix(p.summary), deliverables: p.deliverables?.map(fix) }
         : p
     ),
@@ -453,7 +454,7 @@ exports.handler = async function (event) {
             : "public, max-age=0, s-maxage=60",
           Vary: "Cookie",
         },
-        body: JSON.stringify(data ? fillErthDubai(correctDmx(fillUaeAid(useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data)))))))) : null),
+        body: JSON.stringify(data ? fillErthDubai(correctArabicOnly(fillUaeAid(useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data)))))))) : null),
       };
     } catch {
       // The site renders its built-in defaults when content is null, so a
