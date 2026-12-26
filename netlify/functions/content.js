@@ -238,6 +238,29 @@ function removeRetired(data) {
   return out;
 }
 
+// ── SCAD project images ──────────────────────────────────────────────────────
+//
+// Fills in the SCAD project while its saved copy still has no main image. Once
+// the project is saved from /admin this stops applying, so later edits win.
+const SCAD_CREDIT = "All illustrations and layouts are my own work, made without AI.";
+
+function fillScad(data) {
+  if (!Array.isArray(data.projects)) return data;
+  return {
+    ...data,
+    projects: data.projects.map((p) => {
+      if (!p || p.id !== "scad-annual-report" || p.image) return p;
+      return {
+        ...p,
+        year: "2025",
+        image: "/media/scad-cover.jpg",
+        gallery: [1, 2, 3, 4, 5, 6, 7].map((n) => `/media/scad-spread-${n}.jpg`),
+        body: [...(p.body || []), SCAD_CREDIT],
+      };
+    }),
+  };
+}
+
 exports.handler = async function (event) {
   // GET — load content (public).
   if (event.httpMethod === "GET") {
@@ -260,7 +283,7 @@ exports.handler = async function (event) {
             : "public, max-age=0, s-maxage=60",
           Vary: "Cookie",
         },
-        body: JSON.stringify(data ? normaliseAssets(removeRetired(data)) : null),
+        body: JSON.stringify(data ? normaliseAssets(fillScad(removeRetired(data))) : null),
       };
     } catch {
       // The site renders its built-in defaults when content is null, so a
