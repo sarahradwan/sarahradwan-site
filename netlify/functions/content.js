@@ -283,13 +283,23 @@ const MOCKUP_GALLERIES = {
   "dm-dmx-campaign": ["/media/dmx-1-emailers.jpg", "/media/dmx-2-screens.jpg", "/media/dmx-3-social.jpg"],
 };
 
+const MOCKUP_CREDITS = {
+  "dm-dmx-campaign": "Created with We Do Advertising & Publicity.",
+};
+
+function addCredit(p) {
+  const credit = MOCKUP_CREDITS[p.id];
+  const body = p.body || [];
+  return credit && !body.includes(credit) ? [...body, credit] : p.body;
+}
+
 function useMockupCovers(data) {
   if (!Array.isArray(data.projects)) return data;
   return {
     ...data,
     projects: data.projects.map((p) =>
       p && Object.hasOwn(MOCKUP_COVERS, p.image)
-        ? { ...p, image: MOCKUP_COVERS[p.image], gallery: p.gallery?.length ? p.gallery : MOCKUP_GALLERIES[p.id] || p.gallery }
+        ? { ...p, image: MOCKUP_COVERS[p.image], gallery: p.gallery?.length ? p.gallery : MOCKUP_GALLERIES[p.id] || p.gallery, body: addCredit(p) }
         : p
     ),
   };
