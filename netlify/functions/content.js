@@ -289,6 +289,50 @@ function useMockupCovers(data) {
   };
 }
 
+// ── Move Towards More project ────────────────────────────────────────────────
+//
+// Same rule as SCAD: applies only while the saved copy has no main image, so
+// anything saved later from /admin wins.
+const MOVE_PROJECT = {
+  "subtitle": "بنتحوّل, Move Towards More",
+  "summary": "Campaign identity for بنتحوّل, Move Towards More, Dubai Municipality's internal campaign preparing thousands of employees for the move to its new building.",
+  "body": [
+    "Move Towards More, بنتحوّل نحو الأكثر, was a large-scale internal campaign preparing Dubai Municipality's workforce for the move to its new building. Change communications inside government entities requires balance: enough momentum for genuine engagement, enough credibility to be taken seriously.",
+    "The creative direction built on the Arabic verb form بنتحول, a collective first-person construction placing every employee inside the transformation, not as a passive recipient but as an active participant.",
+    "Created with We Do Advertising & Publicity."
+  ],
+  "deliverables": [
+    "Campaign concept, بنتحوّل (Move Towards More)",
+    "Campaign identity & visual system",
+    "Creative direction, all internal touchpoints",
+    "Bilingual Arabic & English assets",
+    "Environmental graphics & digital communications"
+  ],
+  "image": "/media/move-cover.jpg",
+  "gallery": [
+    "/media/move-1-teasers.jpg",
+    "/media/move-2-icons.jpg",
+    "/media/move-3-values.jpg",
+    "/media/move-4-facilities.jpg",
+    "/media/move-5-screens.jpg",
+    "/media/move-6-stickers.jpg"
+  ],
+  "videos": [
+    "/media/move-video-values.html",
+    "/media/move-video-teaser.html"
+  ]
+};
+
+function fillMove(data) {
+  if (!Array.isArray(data.projects)) return data;
+  return {
+    ...data,
+    projects: data.projects.map((p) =>
+      p && p.id === "dm-bntahawwal" && !p.image ? { ...p, ...MOVE_PROJECT } : p
+    ),
+  };
+}
+
 exports.handler = async function (event) {
   // GET — load content (public).
   if (event.httpMethod === "GET") {
@@ -311,7 +355,7 @@ exports.handler = async function (event) {
             : "public, max-age=0, s-maxage=60",
           Vary: "Cookie",
         },
-        body: JSON.stringify(data ? useMockupCovers(normaliseAssets(fillScad(removeRetired(data)))) : null),
+        body: JSON.stringify(data ? useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data))))) : null),
       };
     } catch {
       // The site renders its built-in defaults when content is null, so a
