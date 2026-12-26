@@ -279,6 +279,47 @@ const MOCKUP_COVERS = {
   "/media/uae-aid-sdgs.jpg": "/media/uae-aid-cover.jpg",
 };
 
+// Everything made for UAE Aid, not only the annual report. Applies only while
+// the saved project still has its earlier cover and an empty gallery, so later
+// edits made in the editor win.
+const UAE_AID = {
+  image: "/media/uae-agency-cover.jpg",
+  subtitle: "UAE Aid Agency, Annual Report, Brochures & Exhibition Stand",
+  gallery: [
+    "/media/uae-1-report.jpg",
+    "/media/uae-3-brochure-2024.jpg",
+    "/media/uae-4-brochure-2025-open.jpg",
+    "/media/uae-5-digital-publication.jpg",
+    "/media/uae-6-stand.jpg",
+    "/media/uae-7-stand-graphics.jpg"
+  ],
+  deliverables: [
+    "Full annual report design, Arabic & English",
+    "Cover design & diplomatic brand application",
+    "Data visualisation & infographics",
+    "Editorial layout system",
+    "\"At a Glance 2024\" brochure, Arabic & English",
+    "2025 brochure",
+    "Digital publication, \"From Emergency Response to Lasting Impact\"",
+    "Exhibition stand graphics",
+    "Print-ready and digital files"
+  ],
+};
+const UAE_AID_NOTE =
+  "The work grew beyond the annual report: an \"At a Glance\" brochure in Arabic and English, an illustrated 2025 brochure, a digital publication, and the graphics for an exhibition stand, from the main story wall to the reception desk and hanging banners.";
+
+function fillUaeAid(data) {
+  if (!Array.isArray(data?.projects)) return data;
+  return {
+    ...data,
+    projects: data.projects.map((p) =>
+      p?.id === "mofa-uae-aid" && p.image === "/media/uae-aid-cover.jpg" && !p.gallery?.length
+        ? { ...p, ...UAE_AID, body: [...(p.body || []), UAE_AID_NOTE] }
+        : p
+    ),
+  };
+}
+
 const MOCKUP_GALLERIES = {
   "dm-dmx-campaign": ["/media/dmx-1-emailers.jpg", "/media/dmx-2-screens.jpg", "/media/dmx-3-social.jpg"],
 };
@@ -371,7 +412,7 @@ exports.handler = async function (event) {
             : "public, max-age=0, s-maxage=60",
           Vary: "Cookie",
         },
-        body: JSON.stringify(data ? useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data))))) : null),
+        body: JSON.stringify(data ? fillUaeAid(useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data)))))) : null),
       };
     } catch {
       // The site renders its built-in defaults when content is null, so a
