@@ -362,6 +362,30 @@ function fillErthDubai(data) {
   };
 }
 
+// Singbasy: images and the brand's own spelling, only while the saved project
+// has no images. The id, and so the page address, stays the same.
+function fillSingbasy(data) {
+  if (!Array.isArray(data?.projects)) return data;
+  const spell = (t) => (typeof t === "string" ? t.replaceAll("Singbassy", "Singbasy") : t);
+  return {
+    ...data,
+    projects: data.projects.map((p) =>
+      p?.id === "singbassy" && !p.image && !p.gallery?.length
+        ? {
+            ...p,
+            title: spell(p.title),
+            client: spell(p.client),
+            summary: spell(p.summary),
+            body: p.body?.map(spell),
+            deliverables: [...(p.deliverables || []), "Packaging concept"],
+            image: "/media/singbasy-cover.jpg",
+            gallery: ["/media/singbasy-1-system.jpg", "/media/singbasy-2-packaging.jpg"],
+          }
+        : p
+    ),
+  };
+}
+
 const MOCKUP_GALLERIES = {
   "dm-dmx-campaign": ["/media/dmx-1-emailers.jpg", "/media/dmx-2-screens.jpg", "/media/dmx-3-social.jpg"],
 };
@@ -454,7 +478,7 @@ exports.handler = async function (event) {
             : "public, max-age=0, s-maxage=60",
           Vary: "Cookie",
         },
-        body: JSON.stringify(data ? fillErthDubai(correctArabicOnly(fillUaeAid(useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data)))))))) : null),
+        body: JSON.stringify(data ? fillSingbasy(fillErthDubai(correctArabicOnly(fillUaeAid(useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data))))))))) : null),
       };
     } catch {
       // The site renders its built-in defaults when content is null, so a
