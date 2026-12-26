@@ -283,6 +283,7 @@ const MOCKUP_COVERS = {
 // the saved project still has its earlier cover and an empty gallery, so later
 // edits made in the editor win.
 const UAE_AID = {
+  year: "2025–2026",
   image: "/media/uae-agency-cover.jpg",
   subtitle: "UAE Aid Agency, Annual Report, Brochures & Exhibition Stand",
   gallery: [
@@ -315,6 +316,46 @@ function fillUaeAid(data) {
     projects: data.projects.map((p) =>
       p?.id === "mofa-uae-aid" && p.image === "/media/uae-aid-cover.jpg" && !p.gallery?.length
         ? { ...p, ...UAE_AID, body: [...(p.body || []), UAE_AID_NOTE] }
+        : p
+    ),
+  };
+}
+
+// The DMX material is Arabic only. Each wording changes only while the saved
+// text is still the original, so later edits made in the editor win.
+const DMX_WORDING = {
+  "Arabic · English": "Arabic",
+  "Campaign creative for Dubai Municipality's DMX initiative, bilingual posters and HTML emailers for internal and public-facing channels.":
+    "Campaign creative for Dubai Municipality's DMX initiative, Arabic posters and HTML emailers for internal and public-facing channels.",
+  "Campaign poster suite, Arabic & English": "Campaign poster suite, Arabic",
+  "Bilingual copy integration": "Arabic copy integration",
+};
+
+function correctDmx(data) {
+  if (!Array.isArray(data?.projects)) return data;
+  const fix = (t) => (Object.hasOwn(DMX_WORDING, t) ? DMX_WORDING[t] : t);
+  return {
+    ...data,
+    projects: data.projects.map((p) =>
+      p?.id === "dm-dmx-campaign"
+        ? { ...p, languages: fix(p.languages), summary: fix(p.summary), deliverables: p.deliverables?.map(fix) }
+        : p
+    ),
+  };
+}
+
+// Erth Dubai images, only while the saved project has none.
+function fillErthDubai(data) {
+  if (!Array.isArray(data?.projects)) return data;
+  return {
+    ...data,
+    projects: data.projects.map((p) =>
+      p?.id === "dm-erth-dubai" && !p.image && !p.gallery?.length
+        ? {
+            ...p,
+            image: "/media/erth-dubai-cover.jpg",
+            gallery: ["/media/erth-1-chapters.jpg", "/media/erth-2-landmarks.jpg"],
+          }
         : p
     ),
   };
@@ -412,7 +453,7 @@ exports.handler = async function (event) {
             : "public, max-age=0, s-maxage=60",
           Vary: "Cookie",
         },
-        body: JSON.stringify(data ? fillUaeAid(useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data)))))) : null),
+        body: JSON.stringify(data ? fillErthDubai(correctDmx(fillUaeAid(useMockupCovers(normaliseAssets(fillMove(fillScad(removeRetired(data)))))))) : null),
       };
     } catch {
       // The site renders its built-in defaults when content is null, so a
