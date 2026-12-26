@@ -263,7 +263,7 @@ function fillScad(data) {
         ...p,
         year: "2025",
         image: "/media/scad-cover.jpg",
-        gallery: [1, 2, 3, 4, 5, 6, 7].map((n) => `/media/scad-spread-${n}.jpg`),
+        gallery: [1, 2, 3, 4, 6, 7].map((n) => `/media/scad-spread-${n}.jpg`),
         body: [...(p.body || []), SCAD_CREDIT],
       };
     }),
@@ -273,10 +273,14 @@ function fillScad(data) {
 // Mockup covers. Only a project's main image is swapped, so the flat artwork
 // stays available in galleries.
 const MOCKUP_COVERS = {
-  "/media/adfd.jpg": "/media/adfd-cover.jpg",
-  "/media/dm-programs.jpg": "/media/dmx-cover.jpg",
+  "/media/adfd.jpg": "/media/adfd-guide-cover.jpg",
+  "/media/dm-programs.jpg": "/media/dmx-posters-cover.jpg",
   "/media/dm-impactmakers.jpg": "/media/impact-makers-cover.jpg",
   "/media/uae-aid-sdgs.jpg": "/media/uae-aid-cover.jpg",
+};
+
+const MOCKUP_GALLERIES = {
+  "dm-dmx-campaign": ["/media/dmx-1-emailers.jpg", "/media/dmx-2-screens.jpg", "/media/dmx-3-social.jpg"],
 };
 
 function useMockupCovers(data) {
@@ -284,7 +288,9 @@ function useMockupCovers(data) {
   return {
     ...data,
     projects: data.projects.map((p) =>
-      p && Object.hasOwn(MOCKUP_COVERS, p.image) ? { ...p, image: MOCKUP_COVERS[p.image] } : p
+      p && Object.hasOwn(MOCKUP_COVERS, p.image)
+        ? { ...p, image: MOCKUP_COVERS[p.image], gallery: p.gallery?.length ? p.gallery : MOCKUP_GALLERIES[p.id] || p.gallery }
+        : p
     ),
   };
 }
