@@ -181,8 +181,13 @@ const CLOUDINARY_UPLOAD = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/uploa
 // at roughly twice the largest slot the design ever renders.
 const DELIVERY = "f_auto,q_auto,w_1600";
 
+// Images replaced under a new filename, so browsers holding the old file for up
+// to 30 days fetch the new one straight away.
+const RENAMED_ASSETS = { "/media/emerald.png": "/media/emerald-website.png" };
+
 function normaliseAsset(value) {
   if (typeof value !== "string" || !value) return value;
+  if (Object.hasOwn(RENAMED_ASSETS, value)) return RENAMED_ASSETS[value];
 
   // A bare filename resolves against the current route (/project/<id>/<file>)
   // and 404s. Everything shipped with the site lives under /media/.
