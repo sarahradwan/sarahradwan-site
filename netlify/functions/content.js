@@ -215,6 +215,29 @@ function normaliseAssets(node) {
   return node;
 }
 
+// ── Retired entries ──────────────────────────────────────────────────────────
+//
+// Left out as content is served, to visitors and to the editor alike, so the
+// next publish from /admin saves the content without them. Exact matches only:
+// nothing else in the saved content is touched.
+const RETIRED_PROJECT_IDS = ["social-dar"];
+
+function isRetiredMilestone(entry) {
+  return Boolean(entry) && String(entry.year).trim() === "2021" &&
+    /^co-?founder$/i.test(String(entry.title).trim());
+}
+
+function removeRetired(data) {
+  const out = { ...data };
+  if (Array.isArray(data.projects)) {
+    out.projects = data.projects.filter((p) => !p || !RETIRED_PROJECT_IDS.includes(p.id));
+  }
+  if (data.home && Array.isArray(data.home.timeline)) {
+    out.home = { ...data.home, timeline: data.home.timeline.filter((e) => !isRetiredMilestone(e)) };
+  }
+  return out;
+}
+
 exports.handler = async function (event) {
   // GET — load content (public).
   if (event.httpMethod === "GET") {
@@ -237,7 +260,7 @@ exports.handler = async function (event) {
             : "public, max-age=0, s-maxage=60",
           Vary: "Cookie",
         },
-        body: JSON.stringify(data ? normaliseAssets(data) : null),
+        body: JSON.stringify(data ? normaliseAssets(removeRetired(data)) : null),
       };
     } catch {
       // The site renders its built-in defaults when content is null, so a
