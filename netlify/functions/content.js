@@ -377,7 +377,7 @@ function fillSingbasy(data) {
             client: spell(p.client),
             summary: spell(p.summary),
             body: p.body?.map(spell),
-            deliverables: [...(p.deliverables || []), "Packaging concept"],
+            deliverables: [...(p.deliverables || []), "Packaging concept, visualised with AI tools"],
             image: "/media/singbasy-cover.jpg",
             gallery: ["/media/singbasy-1-system.jpg", "/media/singbasy-2-packaging.jpg"],
           }
